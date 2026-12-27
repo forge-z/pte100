@@ -16,6 +16,7 @@ export interface CliDiagnostic {
   file: string;
   range: {start: Point; end: Point};
   documentation?: string;
+  evidence?: string;
   suggestion?: string;
   fix?: {safety: string; replacement: string};
 }
@@ -68,8 +69,11 @@ export function parseResult(exitCode: number | null, stdout: string, stderr: str
   } catch {
     throw new ToolError(`pte-lint devolveu JSON inválido: ${stderr.trim() || stdout.slice(0, 200)}`);
   }
-  if (result.schema_version !== "1.0" || !Array.isArray(result.diagnostics)) {
-    throw new ToolError(`pte-lint devolveu schema_version ${String(result.schema_version)} sem suporte`);
+  if (result?.schema_version !== "1.0") {
+    throw new ToolError(`pte-lint devolveu schema_version ${String(result?.schema_version)} sem suporte`);
+  }
+  if (!Array.isArray(result.diagnostics)) {
+    throw new ToolError("pte-lint não devolveu a lista de diagnósticos");
   }
   return result;
 }

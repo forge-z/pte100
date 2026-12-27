@@ -55,16 +55,9 @@ async function readFile(file, format) {
 }
 
 async function selectFile(file) {
-  setUploadError("");
   if (!file) return;
-  resetResults();
-  state.generation += 1;
-  state.file = null;
-  state.content = null;
-  state.format = null;
-  $("#review-button").disabled = true;
-  $("#drop-zone").classList.remove("has-file");
-  $("#selection-note").textContent = "Nenhum documento selecionado.";
+  resetDocument();
+  const generation = state.generation;
   if (!isSupported(file)) {
     const pdfUnavailable = formatFor(file) === "pdf" && !state.capabilities?.formats?.includes("pdf");
     setUploadError(pdfUnavailable ? "O conversor de PDF não está instalado. Execute bundle install e reinicie o revisor." : "Formato não aceito. Escolha um arquivo .md, .markdown, .txt ou .pdf.");
@@ -77,6 +70,7 @@ async function selectFile(file) {
   try {
     const format = formatFor(file);
     const content = await readFile(file, format);
+    if (generation !== state.generation) return;
     if (format !== "pdf" && !content.content) {
       setUploadError("O documento está vazio.");
       return;
@@ -90,7 +84,7 @@ async function selectFile(file) {
     $("#drop-zone").classList.add("has-file");
     showToast("Documento importado em memória.");
   } catch {
-    setUploadError("Não foi possível ler o arquivo no dispositivo.");
+    if (generation === state.generation) setUploadError("Não foi possível ler o arquivo no dispositivo.");
   }
 }
 
@@ -154,7 +148,8 @@ function renderResults() {
   $$(".filter-button").forEach((button) => button.classList.toggle("active", button.dataset.filter === state.filter));
 
   const diagnostics = state.filter === "all" ? result.diagnostics : result.diagnostics.filter((item) => item.severity === state.filter);
-  $("#empty-results").hidden = diagnostics.length > 0;
+  $("#empty-results").hidden = result.diagnostics.length > 0;
+  $("#empty-filter").hidden = diagnostics.length > 0 || result.diagnostics.length === 0;
   $("#diagnostics-list").innerHTML = diagnostics.map((item, index) => diagnosticMarkup(item, index)).join("");
   $("#diagnostics-list").hidden = diagnostics.length === 0;
   $$(".copy-button").forEach((button) => button.addEventListener("click", () => copySuggestion(button.dataset.value)));
@@ -197,24 +192,27 @@ function exportResult() {
 }
 
 function clearDocument() {
-  state.generation += 1;
-  state.file = null; state.content = null; state.format = null;
-  resetResults();
-  $("#file-input").value = "";
-  $("#selection-note").textContent = "Nenhum documento selecionado.";
-  $("#review-button").disabled = true;
-  $("#results-panel").hidden = true;
-  setUploadError("");
+  resetDocument();
   $(".hero").scrollIntoView({ behavior: "smooth", block: "start" });
   showToast("Documento removido da sessão.");
 }
 
-function resetResults() {
+function resetDocument() {
+  state.generation += 1;
+  state.file = null;
+  state.content = null;
+  state.format = null;
   state.result = null;
   state.reviewedFilename = null;
+  setBusy(false);
+  setUploadError("");
+  $("#file-input").value = "";
+  $("#drop-zone").classList.remove("has-file");
+  $("#selection-note").textContent = "Nenhum documento selecionado.";
   $("#results-panel").hidden = true;
   $("#diagnostics-list").replaceChildren();
   $("#empty-results").hidden = true;
+  $("#empty-filter").hidden = true;
   ["#total-count", "#error-count", "#warning-count", "#info-count", "#filter-all-count", "#filter-error-count", "#filter-warning-count", "#filter-info-count"].forEach((selector) => { $(selector).textContent = "0"; });
   $("#result-filename").textContent = "";
   $("#result-file-meta").textContent = "";

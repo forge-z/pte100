@@ -146,6 +146,12 @@ it("R039 aplica o símbolo do registro", async () => {
   assert.ok(!ruleIds(await analyzed(document)).includes("R039"));
 });
 
+it("não oferece substituição que apagaria código inline entre o valor e a unidade", async () => {
+  const document = await vscode.workspace.openTextDocument({language: "markdown", content: "Use 5 `x` kgs.\n"});
+  await analyzed(document);
+  assert.deepEqual(await pteActions(document), []);
+});
+
 it("regras sem fix safe não oferecem Code Action", async () => {
   const rules = ["R001", "R004", "R005", "R006", "R012", "R014", "R017", "R018", "R021", "R029",
     "R031", "R037", "R040", "R041", "R042", "R045", "R046", "R048", "R050"];

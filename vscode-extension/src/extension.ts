@@ -31,7 +31,7 @@ export function activate(context: vscode.ExtensionContext): Pte100Api {
   const output = vscode.window.createOutputChannel("PTE-100");
   const pending = new Map<string, Pending>();
   const suggestions = new WeakMap<vscode.Diagnostic, string>();
-  const fixes = new WeakMap<vscode.Diagnostic, {replacement: string; version: number}>();
+  const fixes = new WeakMap<vscode.Diagnostic, {replacement: string; version: number; evidence?: string}>();
   const rulesCache = new Map<string, Promise<Map<string, RuleInfo>>>();
   const shownErrors = new Set<string>();
 
@@ -81,7 +81,7 @@ export function activate(context: vscode.ExtensionContext): Pte100Api {
       : item.rule;
     if (item.suggestion !== undefined) suggestions.set(diagnostic, item.suggestion);
     const replacement = safeReplacement(item);
-    if (replacement !== undefined) fixes.set(diagnostic, {replacement, version});
+    if (replacement !== undefined) fixes.set(diagnostic, {replacement, version, evidence: item.evidence});
     return diagnostic;
   }
 
@@ -204,6 +204,8 @@ export function activate(context: vscode.ExtensionContext): Pte100Api {
           d.range.isEqual(diagnostic.range) && codeOf(d) === codeOf(diagnostic));
         const fix = original && fixes.get(original);
         if (!fix || fix.version !== document.version) return [];
+        // A máscara de literais do motor pode ter trocado código inline por espaços.
+        if (fix.evidence !== undefined && document.getText(diagnostic.range) !== fix.evidence) return [];
         const action = new vscode.CodeAction(
           `PTE-100: substituir por "${fix.replacement}"`, vscode.CodeActionKind.QuickFix
         );

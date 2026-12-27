@@ -2,13 +2,13 @@
 
 ## Visão geral
 
-Esta arquitetura já está implementada no MVP em `client/`, `server/` e `bin/`. O cliente é servido pelo mesmo processo Ruby que expõe a API local, reduzindo configuração e mantendo o fluxo sem rede externa.
+O MVP em `client/`, `server/` e `bin/` usa HTML, CSS e JavaScript estáticos servidos pelo mesmo processo Ruby (WEBrick) que expõe a API local. As propostas de tecnologias e de evolução abaixo não são pré-requisitos da instalação.
 
-O webapp será um adaptador local do PTE-Lint. A separação mantém regras, vocabulário, posições e severidades no motor existente e deixa a camada web responsável apenas por importação, configuração e apresentação.
+O webapp é um adaptador local do PTE-Lint. A separação mantém regras, vocabulário, posições e severidades no motor existente e deixa a camada web responsável apenas por importação, configuração e apresentação.
 
 ```text
 Navegador
-  SPA TypeScript
+  HTML, CSS e JavaScript
   File Picker / Drag and Drop
         │ HTTP apenas em 127.0.0.1
         ▼
@@ -26,7 +26,7 @@ Serviço local Ruby
 
 ### Cliente
 
-Proposta: TypeScript, React e Vite. A escolha favorece uma interface de revisão com estados, filtros e painéis interativos, sem acoplar o site institucional Astro ao aplicativo.
+Proposta de evolução: TypeScript, React e Vite. A escolha favorece uma interface de revisão com estados, filtros e painéis interativos, sem acoplar o site institucional Astro ao aplicativo.
 
 Responsabilidades:
 
@@ -41,7 +41,7 @@ O cliente não interpreta regras, recalcula severidades ou inventa sugestões.
 
 ### Serviço local
 
-Proposta: um adaptador Ruby pequeno sobre Rack/Puma, reutilizando diretamente `PteLint::Runner`. Ele deve ligar exclusivamente em `127.0.0.1`, escolher uma porta disponível e abrir a interface com um token efêmero de sessão.
+Proposta de evolução: um adaptador Ruby pequeno sobre Rack/Puma, reutilizando diretamente `PteLint::Runner`. Ele deve ligar exclusivamente em `127.0.0.1`, escolher uma porta disponível e abrir a interface com um token efêmero de sessão.
 
 Responsabilidades:
 
@@ -63,7 +63,7 @@ Antes do primeiro marco, é recomendável consolidar uma pequena fachada públic
 
 ### `GET /api/v1/capabilities`
 
-Retorna versão, formatos, localidades, níveis e limite de tamanho. Não recebe conteúdo.
+Retorna versões, formatos, localidades, níveis, limites e `session_token`. Não recebe conteúdo. O cliente envia o valor de `session_token` no cabeçalho `X-PTE-Session` das requisições de revisão e de consulta de regra.
 
 ### Conversor local
 
@@ -78,7 +78,7 @@ Corpo para PDF (Markdown/TXT usam o campo `content` em UTF-8):
 ```json
 {
   "document": {
-    "name": "procedimento.md",
+    "name": "procedimento.pdf",
     "format": "pdf",
     "data_base64": "JVBERi0xLjQK..."
   },
@@ -89,17 +89,17 @@ Corpo para PDF (Markdown/TXT usam o campo `content` em UTF-8):
 }
 ```
 
-Resposta: exatamente o contrato de `schemas/diagnostic.schema.json`. Um identificador aleatório para correlação na sessão é enviado no cabeçalho `X-Request-ID`, sem acrescentar um campo incompatível com o schema. O serviço não mantém um recurso persistente apesar do nome da rota.
+Em caso de sucesso, o serviço devolve o resultado do motor no formato de `schemas/diagnostic.schema.json`, sem criar um recurso persistente. A validação formal das respostas do serviço contra o schema ainda está pendente.
 
-Erros usam um envelope mínimo com `code`, `message` e `request_id`. Nunca incluem conteúdo, evidência completa ou stack trace no modo normal.
+Os erros do serviço usam o objeto `error` com `code` e `message`. O MVP não envia `request_id` nem o cabeçalho `X-Request-ID`.
 
 ### `GET /api/v1/rules/:id`
 
-Retorna metadados e exemplos da regra local instalada. Isso permite explicar um achado sem buscar documentação na rede.
+Retorna `id`, `title`, `description`, `level`, `severity` e `lint` da regra local instalada. A resposta não inclui os exemplos do catálogo.
 
 ### `GET /api/v1/health`
 
-Confirma que cliente e serviço são compatíveis. Não expõe caminhos locais, variáveis de ambiente ou versões desnecessárias do sistema.
+Retorna `status` e `service_version`. Não testa a compatibilidade do cliente.
 
 ## Ciclo do dado
 
@@ -109,7 +109,7 @@ Confirma que cliente e serviço são compatíveis. Não expõe caminhos locais, 
 4. O serviço cria o documento em memória e chama o motor.
 5. O motor retorna diagnósticos; o serviço descarta a referência ao conteúdo.
 6. O cliente mantém conteúdo e resultado somente durante a sessão.
-7. “Remover documento” limpa a UI; fechar o serviço encerra todo o estado.
+7. “Remover documento” limpa o estado do documento no navegador. Encerrar o serviço não limpa uma página que continua aberta.
 8. Somente “Exportar” produz um novo arquivo, via download iniciado no navegador.
 
 ## Suporte a formatos
@@ -137,9 +137,11 @@ Um modelo de linguagem local não é requisito do MVP. Se adicionado, ele será 
 
 ## Empacotamento
 
-Começar como dois processos de desenvolvimento (`client` e serviço Ruby). Após validar o fluxo, criar um comando único que inicia o serviço, escolhe a porta e abre o navegador. Empacotamento desktop só deve ser avaliado se instalação do runtime Ruby for uma barreira real; ele não é necessário para validar o produto.
+O comando `bundle exec ruby bin/reviewer-webapp` inicia o serviço na porta 43100 por padrão. A pessoa abre o endereço no navegador. Automatizar a escolha da porta e a abertura do navegador é uma proposta futura. Empacotamento desktop só deve ser avaliado se instalação do runtime Ruby for uma barreira real; ele não é necessário para validar o produto.
 
-## Testes
+## Metas de teste
+
+Consulte o [README do revisor](../README.md) para os testes disponíveis. A lista abaixo não representa cobertura já alcançada.
 
 - **Unidade:** validação de entrada, mapeamento de diagnóstico e filtros de UI.
 - **Contrato:** resposta do serviço validada contra `diagnostic.schema.json`.
@@ -151,7 +153,7 @@ Começar como dois processos de desenvolvimento (`client` e serviço Ruby). Apó
 
 ## Decisões em aberto
 
-- limite inicial: proposta de 10 MB e 100 mil palavras;
+- reavaliar os limites atuais de 5 MB e 100 mil palavras;
 - distribuição: Ruby instalado pelo usuário ou runtime empacotado;
 - suporte inicial apenas a `pt-BR` ou exibição de localidades ainda experimentais;
 - como mostrar contexto quando um diagnóstico atravessa múltiplas linhas;

@@ -50,6 +50,8 @@ bundle exec ruby test/reviewer_e2e_test.rb
 
 Na raiz do repositório, `BUNDLE_GEMFILE=reviewer-webapp/Gemfile bundle exec rake verify` executa essas verificações, incluindo HTTP real em cópia limpa e regressões de startup/cleanup, junto com os testes do PTE-Lint e a validação editorial. Consulte [tools/README.md](../tools/README.md) para preparar as dependências e reproduzir os demais checks da CI.
 
+Para testar a seleção de arquivos, a troca de documento durante uma revisão e os filtros do cliente, execute `node --test test/client_test.mjs` em `reviewer-webapp/` com Node.js 22. O teste usa DOM e serviço simulados, sem pacotes adicionais. É separado de `rake verify` e não substitui um teste no navegador.
+
 ## Resultado esperado
 
 Uma pessoa deve conseguir:
@@ -87,7 +89,7 @@ executar PTE-Lint em memória
       ↓
 resumo + lista de achados + contexto do trecho
       ↓
-filtrar / explicar regra / copiar sugestão / exportar JSON
+filtrar por severidade / copiar sugestão ou achado / exportar JSON
 ```
 
 ### Tela de entrada
@@ -96,17 +98,17 @@ filtrar / explicar regra / copiar sugestão / exportar JSON
 - aviso persistente “Processamento local — nenhum conteúdo é enviado”;
 - formatos e limite de tamanho visíveis antes da importação;
 - seleção de `pt-BR` e nível `pte-estrutura`, `pte-claro` ou `pte-ia`;
-- link para explicar privacidade e limitações.
+- link para a documentação do motor no rodapé.
 
 ### Tela de revisão
 
 - resumo de erros, avisos e informações;
-- filtros por severidade e regra;
-- lista navegável por teclado, ordenada pela posição no documento;
-- painel com trecho, mensagem, sugestão, confiança, modo e link para a regra;
-- indicação clara entre correção `safe`, sugestão que exige revisão e item sem correção;
-- ações para copiar sugestão, copiar diagnóstico e exportar JSON;
-- ação “Remover documento da sessão”.
+- filtros por severidade;
+- lista ordenada pela posição no documento, com regra, trecho, mensagem, sugestão quando disponível, confiança e modo;
+- ações para copiar a sugestão ou, quando não há sugestão, a mensagem do achado, e para exportar o JSON completo;
+- ação “Remover documento”.
+
+O filtro por regra, o link direto de cada achado para a regra e a distinção visual entre `safe` e outras sugestões ainda não estão disponíveis na interface.
 
 ## Escopo
 
