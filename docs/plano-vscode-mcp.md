@@ -1,6 +1,6 @@
 # Plano de execução: extensão VS Code e servidor MCP
 
-Este documento descreve a execução das duas integrações ainda não entregues. A extensão do VS Code e o servidor MCP não existem neste repositório. A CLI `bin/pte-lint` e o revisor local já compartilham o motor em `lib/pte_lint.rb`.
+Este documento registra as etapas implementadas da [extensão experimental do VS Code](../vscode-extension/README.md) e do [servidor MCP local](../bin/pte-mcp). As duas integrações usam a CLI `bin/pte-lint` para analisar texto. A CLI e o revisor local compartilham o motor em `lib/pte_lint.rb`.
 
 O plano não altera a especificação, `rules/rules.yaml` nem o motor. A arquitetura pretendida continua em [tooling-plan.md](tooling-plan.md); o estado implementado está no [README](../README.md) e as metas, no [ROADMAP](../ROADMAP.md). O contrato atual da CLI está em [pte-lint.md](pte-lint.md).
 
@@ -111,7 +111,7 @@ Estado: implementada em [vscode-extension/](../vscode-extension/README.md). A su
 
 Code Action só quando o diagnóstico traz `fix.safety` igual a `safe` e `fix.replacement`. No catálogo e no motor atuais, isso é R038 e R039.
 
-A ação substitui o intervalo `range` por `fix.replacement`. Em R038, a substituição é o valor, U+00A0 e o símbolo. Em R039, é o trecho com o símbolo padronizado do registro. A ação é explícita: a pessoa a escolhe no editor. A extensão não reescreve em lote ao salvar e não chama `fix`, comando ausente no MVP.
+A ação substitui o intervalo `range` por `fix.replacement` somente na versão analisada do documento. Quando `evidence` está presente e não corresponde ao texto do intervalo, a extensão não oferece a ação. Em R038, a substituição é o valor, U+00A0 e o símbolo. Em R039, é o trecho com o símbolo padronizado do registro. A ação é explícita: a pessoa a escolhe no editor. A extensão não reescreve em lote ao salvar e não chama `fix`, comando ausente no MVP.
 
 As outras 19 regras automáticas permanecem diagnóstico, com a severidade que o motor devolveu. R001, R005 e R006 podem exibir `suggestion` no hover e não ganham Code Action: o catálogo as marca `suggested` e o motor não envia `fix`. O valor `review`, previsto no schema e ainda não emitido, também não gera Code Action.
 

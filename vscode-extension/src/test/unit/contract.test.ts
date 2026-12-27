@@ -32,6 +32,8 @@ test("códigos 0 e 1 são análise válida; 2 e 3 são erro da ferramenta", () =
   assert.throws(() => parseResult(2, "", "opção inválida"), ToolError);
   assert.throws(() => parseResult(3, "", "falha"), ToolError);
   assert.throws(() => parseResult(0, "não é json", ""), ToolError);
+  assert.throws(() => parseResult(0, "null", ""), ToolError);
+  assert.throws(() => parseResult(0, JSON.stringify({schema_version: "1.0"}), ""), ToolError);
   assert.throws(() => parseResult(0, JSON.stringify({schema_version: "2.0", diagnostics: []}), ""), ToolError);
 });
 

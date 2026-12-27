@@ -26,10 +26,12 @@ Esta seção registra ferramentas e manutenção em desenvolvimento. O snapshot 
 - teste de contrato da saída da CLI: JSON validado contra `schemas/diagnostic.schema.json` e SARIF validado contra o novo subconjunto `schemas/pte-lint-sarif.schema.json`, com as 42 fixtures, texto sem diagnóstico e correções `safe` de R038 e R039 (Etapa 1 de [docs/plano-vscode-mcp.md](docs/plano-vscode-mcp.md));
 - extensão experimental do VS Code em `vscode-extension/`, sem publicação no Marketplace: envia o buffer de Markdown ou texto simples a `bin/pte-lint` ao salvar e após um atraso de digitação, cancela a análise anterior, converte colunas para UTF-16 e mostra regra, exemplo correto e sugestão no hover (Etapa 2 de [docs/plano-vscode-mcp.md](docs/plano-vscode-mcp.md));
 - Code Actions explícitas na extensão do VS Code para diagnósticos com `fix.safety` igual a `safe` (R038 e R039), sem reescrita ao salvar (Etapa 3 de [docs/plano-vscode-mcp.md](docs/plano-vscode-mcp.md));
-- plano de execução da extensão VS Code e do servidor MCP em [docs/plano-vscode-mcp.md](docs/plano-vscode-mcp.md); o servidor MCP continua não implementado.
+- plano de execução da extensão VS Code e do servidor MCP em [docs/plano-vscode-mcp.md](docs/plano-vscode-mcp.md).
 
 ### Corrigido
 
+- descarte de leituras atrasadas, restauração do botão de revisão e distinção entre filtro vazio e documento sem achados no revisor local;
+- na extensão VS Code, tratamento de resposta JSON `null` da CLI e bloqueio de Code Actions quando a evidência difere do texto a substituir;
 - argumentos UTF-8 da CLI e do subprocesso MCP, incluindo nomes de arquivo e caminhos de configuração com acentos em localidades C/POSIX; erros internos do MCP agora deixam diagnóstico em stderr sem o texto analisado;
 - entrada e saída UTF-8 da CLI e do servidor MCP independentes da localidade; mensagens MCP malformadas, parâmetros que não são objetos, IDs `null` e falhas inesperadas recebem erros sem encerrar o servidor;
 - tratamento de caminhos/configuração ausentes, contagem de arquivos, `--stdin-filename` e `fail_on: never` na CLI;
@@ -37,7 +39,7 @@ Esta seção registra ferramentas e manutenção em desenvolvimento. O snapshot 
 - controles de Host/Origin e sessão, concorrência de revisão, invalidação de resultados e limpeza no cliente do Reviewer;
 - varredura editorial de dependências e saídas de build, com inclusão das suítes do revisor em `rake verify`.
 
-Essas correções foram integradas em [`10cfb7a`](https://github.com/forge-z/pte100/commit/10cfb7aa580237e1281d8c2d64022d1951ae7162). A [auditoria histórica](docs/audits/2026-09-07-improvement-review.md) preserva as evidências e distingue os critérios ainda pendentes.
+As correções de setembro foram integradas em [`10cfb7a`](https://github.com/forge-z/pte100/commit/10cfb7aa580237e1281d8c2d64022d1951ae7162). A [auditoria histórica](docs/audits/2026-09-07-improvement-review.md) preserva as evidências e distingue os critérios ainda pendentes.
 
 ### Manutenção
 

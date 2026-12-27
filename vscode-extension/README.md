@@ -12,7 +12,7 @@ Lint não equivale a certificação de segurança, correção técnica ou confor
 - Quando a raiz do workspace tem `.pte-lint.yaml`, `.pte-lint.yml` ou `.pte-lint.json`, o primeiro encontrado nessa ordem vai em `--config`.
 - As colunas do motor (caracteres Ruby, base 1) viram unidades UTF-16 do editor.
 - O hover mostra `title`, `description` e `correct` de `rules/rules.yaml` e, quando existe, a `suggestion` do diagnóstico.
-- Quando o diagnóstico traz `fix.safety` igual a `safe` (hoje, R038 e R039), a lâmpada oferece a ação explícita **PTE-100: substituir por "…"**, que troca o intervalo do diagnóstico por `fix.replacement` no buffer. Nada é reescrito ao salvar. A ação só aparece enquanto o buffer for a versão analisada; `suggestion` sem `fix` e `review` não geram ação.
+- Quando o diagnóstico traz `fix.safety` igual a `safe` (hoje, R038 e R039), a lâmpada oferece a ação explícita **PTE-100: substituir por "…"**, que troca o intervalo do diagnóstico por `fix.replacement` no buffer. Nada é reescrito ao salvar. A ação só aparece enquanto o buffer for a versão analisada. Se a CLI informar `evidence`, o texto do intervalo deve coincidir com ela para evitar a substituição de trechos mascarados. `suggestion` sem `fix` e `review` não geram ação.
 - Códigos de saída 2 e 3, JSON inválido ou falha ao iniciar o Ruby aparecem como aviso e no canal de saída **PTE-100**. Os diagnósticos anteriores continuam visíveis.
 
 ## Configuração

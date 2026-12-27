@@ -8,7 +8,7 @@ Este corpus inicial é uma suíte de regressão sintética, não uma amostra rep
 - `tools/generate_corpus.rb` recria os arquivos derivados;
 - `test/test_pte_lint.rb` executa a suíte.
 
-Cada caso declara `rule`, `class`, `text` e `note`. A anotação não afirma que a frase inteira viola somente uma regra; o teste verifica a presença ou ausência do ID esperado.
+Cada caso declara `id` (código da regra), `class`, `text` e `note`. A anotação não afirma que a frase inteira viola somente uma regra; o teste verifica a presença ou ausência do ID esperado.
 
 ## Limite de uso
 
@@ -18,4 +18,4 @@ Não use estes números para medir precisão linguística. O corpus não contém
 
 As fontes abertas selecionadas para os primeiros testes estão em [`sources.yaml`](sources.yaml), com URL, licença, estratégia de snapshot e estado da tradução. A arquitetura e o fluxo de ingestão estão documentados em [`docs/corpus-sources.md`](../docs/corpus-sources.md).
 
-Use `ruby tools/ingest_corpus.rb list` para confirmar o manifesto. O comando `fetch-and-convert` baixa as fontes para `.pte-cache/corpus/` e cria unidades JSONL locais; esse cache não é versionado. Use `ruby tools/lint_corpus.rb CAMINHO.jsonl` para executar o PTE-Lint sobre uma fonte.
+Use `ruby tools/ingest_corpus.rb list` para confirmar o manifesto. O comando `fetch-and-convert` baixa as fontes para `.pte-cache/corpus/` e cria unidades JSONL locais; esse cache não é versionado. Use `ruby tools/lint_corpus.rb CAMINHO.jsonl` apenas com unidades que contêm `text`, não com a saída de `--metadata-only`.

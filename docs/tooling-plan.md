@@ -1,6 +1,6 @@
 # Plano de ferramentas
 
-Este documento descreve a arquitetura pretendida. O estado implementado está no [README](../README.md) e as metas restantes no [ROADMAP](../ROADMAP.md). CLI e reviewer local já existem; LSP, extensão VS Code, MCP e API REST pública continuam planejados.
+Este documento descreve a arquitetura pretendida. O estado implementado está no [README](../README.md) e as metas restantes no [ROADMAP](../ROADMAP.md). Além da CLI e do revisor local, o repositório contém [implementações experimentais da extensão VS Code e do servidor MCP](plano-vscode-mcp.md). O LSP e a API REST pública continuam planejados.
 
 ## Estratégia
 
@@ -16,7 +16,7 @@ Um núcleo compartilhado evita cinco implementações divergentes. A opção sus
 
 ## Extensão VS Code
 
-Arquitetura: cliente TypeScript + servidor LSP iniciado localmente.
+O cliente TypeScript atual chama a CLI local. A arquitetura futura prevê um servidor LSP iniciado localmente.
 
 Recursos planejados:
 
@@ -32,7 +32,7 @@ A extensão não deve baixar modelos nem enviar texto sem consentimento. A prime
 
 ## MCP Server
 
-O servidor inicial é local, somente leitura e usa `stdio`. Ferramentas propostas:
+O servidor inicial é local, somente leitura e usa `stdio`. Implementa `pte_check_text`, `pte_explain_rule` e `pte_lookup_term` com os parâmetros da [Etapa 4](plano-vscode-mcp.md#etapa-4--servidor-mcp). A tabela descreve a proposta ampliada, não a interface instalada:
 
 | Ferramenta | Entrada principal | Saída |
 |---|---|---|

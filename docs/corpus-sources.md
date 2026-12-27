@@ -15,7 +15,9 @@ As três fontes abertas estão descritas em [`corpus/sources.yaml`](../corpus/so
 
 O texto integral não deve ser copiado para o repositório Apache-2.0 sem revisão jurídica e atribuição específica. A ingestão padrão grava o texto somente no cache ignorado pelo Git. Fixtures derivados devem conter apenas o trecho mínimo necessário, metadados de origem e licença.
 
-## Fluxo reproduzível
+## Fluxo local
+
+Execute os comandos na raiz do repositório. Só baixe as fontes quando houver autorização explícita. O comando de download busca a versão disponível no momento; não confere os hashes de `sources.lock.yaml`. Antes de comparar resultados, confira se os arquivos locais correspondem ao snapshot registrado.
 
 ```sh
 # Ver as fontes selecionadas
@@ -24,14 +26,18 @@ ruby tools/ingest_corpus.rb list
 # Baixar as três páginas para .pte-cache/corpus/raw/ e segmentá-las
 ruby tools/ingest_corpus.rb fetch-and-convert --source all
 
-# Gerar apenas metadados, sem texto integral no JSONL
-ruby tools/ingest_corpus.rb fetch-and-convert --source all --metadata-only
+# Opcional: gerar metadados do HTML em cache, sem sobrescrever as unidades com texto
+ruby tools/ingest_corpus.rb convert --source all --metadata-only \
+  --output .pte-cache/corpus/metadata
 
-# Executar o lint sobre uma fonte já convertida
+# Executar o lint sobre uma fonte já convertida com texto
+mkdir -p .pte-cache/corpus/results
 ruby tools/lint_corpus.rb .pte-cache/corpus/units/python-tutorial-ptbr.jsonl \
   --config pte-lint.example.yaml \
   --output .pte-cache/corpus/results/python-tutorial-ptbr.json
 ```
+
+Não use o JSONL de metadados como entrada do lint. Sem o campo `text`, `lint_corpus.rb` analisa uma string vazia e pode devolver zero diagnósticos sem ter analisado o conteúdo.
 
 O perfil `mdn-web` demonstra como registrar siglas próprias da fonte sem aumentar a allowlist global. O conversor também informa o elemento HTML (`li`, `h1`, `p` ou `pre`) ao motor; isso permite excluir itens de índice de regras numéricas sem mascarar números em prosa.
 
@@ -49,7 +55,7 @@ O comando cria um JSONL em `.pte-cache/corpus/annotations/` com decisão inicial
 
 ## Anotação
 
-Cada unidade possui `source_id`, URL, licença, elemento HTML, ordinal e SHA-256. O texto só aparece quando a execução não usa `--metadata-only`. Uma anotação revisada deve registrar:
+Cada unidade possui `source_id`, URL, licença, elemento HTML, ordinal e SHA-256. Em `prepare_annotations.rb`, `--metadata-only` omite o campo `text`, mas mantém `evidence` e `message` dos diagnósticos, que podem reproduzir trechos da fonte. Uma anotação revisada deve registrar:
 
 - regras PTE aplicáveis;
 - severidade observada;
